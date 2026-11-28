@@ -8,10 +8,8 @@ const SystemClockDisplay = ({
 	currentTimeZone,
 	systemTimezoneData,
 	date,
+	requestedDate,
 	hourFormat,
-	offsetTimeBy,
-	offsetTime,
-	convertTimeZone,
 	onDateChange,
 	isCustomTime,
 	sourceTimezone,
@@ -77,21 +75,10 @@ const SystemClockDisplay = ({
 								/>
 							</div>
 						</div>
-						<TimelineDisplay
-							date={date}
-							currentTimeZone={currentTimeZone}
-							timeZoneName={currentTimeZone}
-							convertTimeZone={convertTimeZone}
-							offsetTimeBy={offsetTimeBy}
-							offsetTime={offsetTime}
-							type='current'
-						/>
+						<TimelineDisplay date={date} />
 					</div>
 					<AnimatePresence mode='wait'>
-						{offsetTimeBy.hours +
-							offsetTimeBy.minutes +
-							offsetTimeBy.seconds !==
-							0 && (
+						{requestedDate && (
 							<m.div
 								initial={{
 									opacity: 0,
@@ -110,12 +97,7 @@ const SystemClockDisplay = ({
 									Requested Time and Date:{" "}
 								</span>
 								<span className='time'>
-									{offsetTime(
-										date,
-										offsetTimeBy.hours,
-										offsetTimeBy.minutes,
-										offsetTimeBy.seconds
-									)
+									{requestedDate
 										.toLocaleTimeString([], {
 											hour: "2-digit",
 											minute: "2-digit",
@@ -129,27 +111,14 @@ const SystemClockDisplay = ({
 								</span>
 								<span className='date'>
 									{", " +
-										offsetTime(
-											date,
-											offsetTimeBy.hours,
-											offsetTimeBy.minutes,
-											offsetTimeBy.seconds
-										).toLocaleDateString([], {
+										requestedDate.toLocaleDateString([], {
 											weekday: "long",
 											year: "numeric",
 											month: "long",
 											day: "numeric",
 										})}
 								</span>
-								<TimelineDisplay
-									date={date}
-									currentTimeZone={currentTimeZone}
-									timeZoneName={currentTimeZone}
-									convertTimeZone={convertTimeZone}
-									offsetTimeBy={offsetTimeBy}
-									offsetTime={offsetTime}
-									type='requested'
-								/>
+								<TimelineDisplay date={requestedDate} type='requested' />
 							</m.div>
 						)}
 					</AnimatePresence>

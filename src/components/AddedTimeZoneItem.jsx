@@ -12,11 +12,8 @@ const AddedTimeZoneItem = React.forwardRef(
 		{
 			addedTimeZone,
 			date,
-			currentTimeZone,
+			requestedDate,
 			hourFormat,
-			offsetTimeBy,
-			convertTimeZone,
-			offsetTime,
 			onRemove,
 			onDateChange,
 			isCustomTime,
@@ -139,21 +136,10 @@ const AddedTimeZoneItem = React.forwardRef(
 									/>
 								</div>
 							</div>
-							<TimelineDisplay
-								date={date}
-								currentTimeZone={addedTimeZone.timezone}
-								timeZoneName={addedTimeZone.timezone}
-								convertTimeZone={convertTimeZone}
-								offsetTimeBy={offsetTimeBy}
-								offsetTime={offsetTime}
-								type='current'
-							/>
+							<TimelineDisplay date={date} />
 						</div>
 						<AnimatePresence mode='wait'>
-							{offsetTimeBy.hours +
-								offsetTimeBy.minutes +
-								offsetTimeBy.seconds !==
-								0 && (
+							{requestedDate && (
 								<m.div
 									initial={{
 										opacity: 0,
@@ -176,12 +162,7 @@ const AddedTimeZoneItem = React.forwardRef(
 										Requested Time and Date:{" "}
 									</span>
 									<span className='time'>
-										{offsetTime(
-											date,
-											offsetTimeBy.hours,
-											offsetTimeBy.minutes,
-											offsetTimeBy.seconds
-										)
+										{requestedDate
 											.toLocaleTimeString([], {
 												hour: "2-digit",
 												minute: "2-digit",
@@ -197,27 +178,14 @@ const AddedTimeZoneItem = React.forwardRef(
 									</span>
 									<span className='date'>
 										{", " +
-											offsetTime(
-												date,
-												offsetTimeBy.hours,
-												offsetTimeBy.minutes,
-												offsetTimeBy.seconds
-											).toLocaleDateString([], {
+											requestedDate.toLocaleDateString([], {
 												weekday: "long",
 												year: "numeric",
 												month: "long",
 												day: "numeric",
 											})}
 									</span>
-									<TimelineDisplay
-										date={date}
-										currentTimeZone={addedTimeZone.timezone}
-										timeZoneName={addedTimeZone.timezone}
-										convertTimeZone={convertTimeZone}
-										offsetTimeBy={offsetTimeBy}
-										offsetTime={offsetTime}
-										type='requested'
-									/>
+									<TimelineDisplay date={requestedDate} type='requested' />
 								</m.div>
 							)}
 						</AnimatePresence>

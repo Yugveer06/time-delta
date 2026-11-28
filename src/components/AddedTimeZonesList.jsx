@@ -52,11 +52,17 @@ const AddedTimeZonesList = ({
 		);
 	}
 
-	function offsetTime(date, hours = 0, minutes = 0, seconds = 0) {
-		let result = new Date(date.getTime());
-		result.setHours(result.getHours() + hours * offsetTimeBy.sign);
-		result.setMinutes(result.getMinutes() + minutes * offsetTimeBy.sign);
-		result.setSeconds(result.getSeconds() + seconds * offsetTimeBy.sign);
+	const { days, hours, minutes, seconds, sign } = offsetTimeBy;
+	const hasOffset = Boolean(days || hours || minutes || seconds);
+
+	function getRequestedDate(date) {
+		if (!hasOffset) return null;
+
+		const result = new Date(date.getTime());
+		if (days) result.setDate(result.getDate() + days * sign);
+		result.setHours(result.getHours() + hours * sign);
+		result.setMinutes(result.getMinutes() + minutes * sign);
+		result.setSeconds(result.getSeconds() + seconds * sign);
 		return result;
 	}
 
@@ -72,20 +78,18 @@ const AddedTimeZonesList = ({
 		});
 	};
 
+	const systemDate = globalTimeOverride
+		? getShiftedDate(globalTimeOverride, currentTimeZone)
+		: date;
+
 	return (
 		<div className='addedTimeZones'>
 			<SystemClockDisplay
 				currentTimeZone={currentTimeZone}
 				systemTimezoneData={systemTimezoneData}
-				date={
-					globalTimeOverride
-						? getShiftedDate(globalTimeOverride, currentTimeZone)
-						: date
-				}
+				date={systemDate}
+				requestedDate={getRequestedDate(systemDate)}
 				hourFormat={hourFormat}
-				offsetTimeBy={offsetTimeBy}
-				offsetTime={offsetTime}
-				convertTimeZone={convertTimeZone}
 				onDateChange={handleGlobalTimeChange}
 				isCustomTime={globalTimeOverride !== null}
 				sourceTimezone={currentTimeZone}
@@ -126,11 +130,8 @@ const AddedTimeZonesList = ({
 									key={timezoneKey}
 									addedTimeZone={addedTimeZone}
 									date={displayDate}
-									currentTimeZone={currentTimeZone}
+									requestedDate={getRequestedDate(displayDate)}
 									hourFormat={hourFormat}
-									offsetTimeBy={offsetTimeBy}
-									convertTimeZone={convertTimeZone}
-									offsetTime={offsetTime}
 									onRemove={() =>
 										handleRemoveTimeZone(addedTimeZone)
 									}
