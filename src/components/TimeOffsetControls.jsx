@@ -24,90 +24,53 @@ const TimeOffsetControls = ({
 					offsetTimeBy={offsetTimeBy}
 					setOffsetTimeBy={setOffsetTimeBy}
 				/>
-				<div className='offsetTimeInputGroup hours'>
-					<m.input
-						type='number'
-						className='offsetTimeInput'
-						min={0}
-						value={offsetTimeBy.hours.toString()}
-						onFocus={e => e.target.select()}
-						onChange={e => {
-							setOffsetTimeBy(prev => ({
-								...prev,
-								hours: Number(e.target.value),
-							}));
-							setUserSettings({
-								...userSettings,
-								offsetTimeBy: {
-									...offsetTimeBy,
-									hours: Number(e.target.value),
-								},
-							});
-						}}
-						animate={{
-							width: `${
-								offsetTimeBy.hours.toString().length + 1 + 4
-							}ch`,
-						}}
-					/>
-					<span>hour{offsetTimeBy.hours !== 1 ? "s" : ""}</span>
-				</div>
-				<div className='offsetTimeInputGroup minutes'>
-					<m.input
-						type='number'
-						className='offsetTimeInput'
-						min={0}
-						value={offsetTimeBy.minutes.toString()}
-						onFocus={e => e.target.select()}
-						onChange={e => {
-							setOffsetTimeBy(prev => ({
-								...prev,
-								minutes: Number(e.target.value),
-							}));
-							setUserSettings({
-								...userSettings,
-								offsetTimeBy: {
-									...offsetTimeBy,
-									minutes: Number(e.target.value),
-								},
-							});
-						}}
-						animate={{
-							width: `${
-								offsetTimeBy.minutes.toString().length + 1 + 4
-							}ch`,
-						}}
-					/>
-					<span>minute{offsetTimeBy.minutes !== 1 ? "s" : ""}</span>
-				</div>
-				<div className='offsetTimeInputGroup seconds'>
-					<m.input
-						type='number'
-						className='offsetTimeInput'
-						min={0}
-						value={offsetTimeBy.seconds.toString()}
-						onFocus={e => e.target.select()}
-						onChange={e => {
-							setOffsetTimeBy(prev => ({
-								...prev,
-								seconds: Number(e.target.value),
-							}));
-							setUserSettings({
-								...userSettings,
-								offsetTimeBy: {
-									...offsetTimeBy,
-									seconds: Number(e.target.value),
-								},
-							});
-						}}
-						animate={{
-							width: `${
-								offsetTimeBy.seconds.toString().length + 1 + 4
-							}ch`,
-						}}
-					/>
-					<span>second{offsetTimeBy.seconds !== 1 ? "s" : ""}?</span>
-				</div>
+				{["day", "hour", "minute", "second"].map(unit => {
+					const field = `${unit}s`;
+					const value = offsetTimeBy[field];
+
+					return (
+						<label
+							key={field}
+							className={`offsetTimeInputGroup ${field}`}
+						>
+							<m.input
+								type='number'
+								className='offsetTimeInput'
+								min={0}
+								value={value.toString()}
+								onFocus={e => e.target.select()}
+								onChange={e => {
+									const amount = Number(e.target.value);
+									if (
+										unit === "day" &&
+										(!Number.isInteger(amount) || amount < 0)
+									) {
+										return;
+									}
+
+									setOffsetTimeBy(prev => ({
+										...prev,
+										[field]: amount,
+									}));
+									setUserSettings({
+										...userSettings,
+										offsetTimeBy: {
+											...offsetTimeBy,
+											[field]: amount,
+										},
+									});
+								}}
+								animate={{
+									width: `${value.toString().length + 5}ch`,
+								}}
+							/>
+							<span>
+								{value === 1 ? unit : field}
+								{unit === "second" ? "?" : ""}
+							</span>
+						</label>
+					);
+				})}
 			</div>
 			<div className='right'>
 				<Tooltip.Provider>
@@ -116,20 +79,17 @@ const TimeOffsetControls = ({
 							<button
 								className='resetOffsetButton'
 								onClick={() => {
-									setOffsetTimeBy({
+									const resetOffset = {
+										days: 0,
 										hours: 0,
 										minutes: 0,
 										seconds: 0,
 										sign: 1,
-									});
+									};
+									setOffsetTimeBy(resetOffset);
 									setUserSettings({
 										...userSettings,
-										offsetTimeBy: {
-											hours: 0,
-											minutes: 0,
-											seconds: 0,
-											sign: 1,
-										},
+										offsetTimeBy: resetOffset,
 									});
 								}}
 							>

@@ -1,38 +1,7 @@
 import React from "react";
 import { motion as m } from "framer-motion";
 
-const TimelineDisplay = ({
-	date,
-	currentTimeZone,
-	timeZoneName,
-	convertTimeZone,
-	offsetTimeBy,
-	offsetTime,
-	type = "current",
-}) => {
-	const getTimeToDisplay = () => {
-		if (type === "current") {
-			return convertTimeZone(
-				date,
-				currentTimeZone,
-				timeZoneName || currentTimeZone
-			);
-		} else {
-			return offsetTime(
-				convertTimeZone(
-					date,
-					currentTimeZone,
-					timeZoneName || currentTimeZone
-				),
-				offsetTimeBy.hours,
-				offsetTimeBy.minutes,
-				offsetTimeBy.seconds
-			);
-		}
-	};
-
-	const timeToDisplay = getTimeToDisplay();
-
+const TimelineDisplay = ({ date, type = "current" }) => {
 	return (
 		<div className={`timeline ${type}`}>
 			<div className='line'>
@@ -41,7 +10,7 @@ const TimelineDisplay = ({
 						return (
 							<span
 								className={
-									timeToDisplay.getHours() === e
+									date.getHours() === e
 										? "highlighted"
 										: null
 								}
@@ -58,9 +27,9 @@ const TimelineDisplay = ({
 				animate={{
 					width: (() => {
 						// Get the timestamp for the current time
-						const currentTime = timeToDisplay.getTime();
+						const currentTime = date.getTime();
 						// Create a new Date object set to the start of the day (midnight)
-						const startOfDay = new Date(timeToDisplay);
+						const startOfDay = new Date(date);
 						startOfDay.setHours(0, 0, 0, 0);
 						const startOfDayTime = startOfDay.getTime();
 						// Calculate seconds elapsed since midnight

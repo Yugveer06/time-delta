@@ -26,14 +26,17 @@ const Home = () => {
 			theme: "light",
 			addedTimeZones: [],
 			hourFormat: 12,
-			offsetTimeBy: { hours: 0, minutes: 0, seconds: 0, sign: 1 }
+			offsetTimeBy: { days: 0, hours: 0, minutes: 0, seconds: 0, sign: 1 }
 		}
 	);
 	const [hourFormat, setHourFormat] = useState(userSettings.hourFormat);
 	const [addedTimeZones, setAddedTimeZones] = useState(
 		userSettings.addedTimeZones
 	);
-	const [offsetTimeBy, setOffsetTimeBy] = useState(userSettings.offsetTimeBy);
+	const [offsetTimeBy, setOffsetTimeBy] = useState(() => ({
+		days: 0,
+		...userSettings.offsetTimeBy
+	}));
 
 	const [searchTerm, setSearchTerm] = useState("");
 
