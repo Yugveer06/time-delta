@@ -329,56 +329,124 @@
 			}
 
 			.offsetTime {
-				position: relative;
 				display: flex;
-				justify-content: space-between;
-				min-height: 32px;
-				gap: 8px;
+				flex-direction: column;
+				gap: 16px;
+				padding: 16px;
+				border: 1px solid var(--lightGray);
+				border-radius: 8px;
+				background: var(--alabaster);
 
-				.left {
-					line-height: 1.8;
-					.offsetTimeInputGroup {
-						display: inline-flex;
-						margin-left: 8px;
-						gap: 8px;
+				.offsetTimeHeader {
+					display: flex;
+					align-items: center;
+					justify-content: space-between;
+					gap: 12px;
+					flex-wrap: wrap;
 
-						.offsetTimeInput {
-							max-width: 128px;
-							height: 24px;
-							border-radius: 4px;
-							text-align: center;
-							background: var(--lightGray);
+					h2 {
+						font-size: 1em;
+						color: var(--marineBlue);
+					}
+				}
 
-							&:hover,
-							&:focus {
-								background-color: var(--lightBlue);
-							}
+				.resetOffsetButton {
+					@include app.centered-flex-row;
+					gap: 8px;
+					padding: 8px 12px;
+					min-height: 24px;
+					border-radius: 4px;
+					cursor: pointer;
+					color: var(--lighterBlack);
+					background: var(--lightGray);
+
+					&:hover {
+						color: var(--marineBlue);
+						background: var(--lightBlue);
+					}
+				}
+
+				.offsetTimeDirection {
+					display: flex;
+					align-self: flex-start;
+					padding: 4px;
+					gap: 4px;
+					border-radius: 6px;
+					background: var(--lightGray);
+
+					button {
+						@include app.centered-flex-row;
+						min-height: 32px;
+						padding: 0 16px;
+						border-radius: 4px;
+						cursor: pointer;
+						color: var(--lighterBlack);
+
+						&:hover {
+							background: var(--lightBlue);
+						}
+
+						&[aria-pressed="true"] {
+							color: var(--white);
+							background: var(--marineBlue);
 						}
 					}
 				}
-				.right {
-					@include app.centered-flex-row;
 
-					.resetOffsetButton {
-						@include app.centered-flex-row;
-						border-radius: 4px;
-						cursor: pointer;
-						width: 32px;
-						height: 100%;
+				.offsetTimeFields {
+					display: grid;
+					grid-template-columns: repeat(4, minmax(0, 1fr));
+					align-items: start;
+					gap: 16px;
+
+					@media (max-width: 640px) {
+						grid-template-columns: repeat(2, minmax(0, 1fr));
+					}
+				}
+
+				.offsetTimeInputGroup {
+					display: flex;
+					flex-direction: column;
+					gap: 8px;
+					min-width: 0;
+
+					label {
+						font-size: 0.875em;
+						font-weight: 600;
 						color: var(--lighterBlack);
-						background: var(--lightGray);
+					}
+
+					.offsetTimeInput {
+						box-sizing: border-box;
+						width: 100%;
+						min-width: 0;
+						height: 44px;
+						padding: 0 12px;
+						border: 1px solid var(--lightGray);
+						border-radius: 4px;
+						background: var(--white);
+						text-align: left;
+						font-size: 1.125em;
 
 						&:hover,
 						&:focus {
-							color: var(--marineBlue);
-							background-color: var(--lightBlue);
-						}
-
-						&:focus {
-							box-shadow: 0 0 0 2px white inset,
-								0 0 0 2px var(--purplishBlue);
+							border-color: var(--marineBlue);
+							background: var(--magnolia);
 						}
 					}
+
+					.offsetTimeEquivalent {
+						font-size: 0.8em;
+						line-height: 1.5;
+						color: var(--lighterBlack);
+						overflow-wrap: anywhere;
+					}
+				}
+
+				button:focus-visible,
+				.offsetTimeInput:focus-visible {
+					outline: 2px solid var(--purplishBlue);
+					outline-offset: 2px;
 				}
 			}
 		}
