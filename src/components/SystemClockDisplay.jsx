@@ -99,6 +99,7 @@ const SystemClockDisplay = ({
 								<span className='time'>
 									{requestedDate
 										.toLocaleTimeString([], {
+											timeZone: currentTimeZone,
 											hour: "2-digit",
 											minute: "2-digit",
 											second: "2-digit",
@@ -112,13 +113,18 @@ const SystemClockDisplay = ({
 								<span className='date'>
 									{", " +
 										requestedDate.toLocaleDateString([], {
+											timeZone: currentTimeZone,
 											weekday: "long",
 											year: "numeric",
 											month: "long",
 											day: "numeric",
 										})}
 								</span>
-								<TimelineDisplay date={requestedDate} type='requested' />
+								<TimelineDisplay
+									date={requestedDate}
+									type='requested'
+									timeZone={currentTimeZone}
+								/>
 							</m.div>
 						)}
 					</AnimatePresence>

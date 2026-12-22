@@ -1,7 +1,8 @@
-import React, { useId } from "react";
+import React, { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRotateLeft } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRotateLeft, faCopy, faCheck } from "@fortawesome/free-solid-svg-icons";
 import { motion as m } from "framer-motion";
+import { offsetUnits, getDisplayUnits, toggleDisplayUnit, formatOffset } from "../lib/timeOffset";
 
 const TimeOffsetControls = ({
 	userSettings,
@@ -10,8 +11,30 @@ const TimeOffsetControls = ({
 	setOffsetTimeBy,
 }) => {
 	const id = useId();
+	const [inputValues, setInputValues] = useState({});
+	const [copyFeedback, setCopyFeedback] = useState("");
+	const displayUnits = getDisplayUnits(userSettings.offsetDisplayUnits);
+	const result = formatOffset(offsetTimeBy, displayUnits);
+
+	const toggleUnit = key => {
+		setCopyFeedback("");
+		setUserSettings({
+			...userSettings,
+			offsetDisplayUnits: toggleDisplayUnit(displayUnits, key),
+		});
+	};
+
+	const copyResult = async () => {
+		try {
+			await navigator.clipboard.writeText(result);
+			setCopyFeedback("Copied");
+		} catch {
+			setCopyFeedback("Copy failed");
+		}
+	};
 
 	const updateOffset = changes => {
+		setCopyFeedback("");
 		setOffsetTimeBy(prev => ({ ...prev, ...changes }));
 		setUserSettings({
 			...userSettings,
@@ -31,15 +54,16 @@ const TimeOffsetControls = ({
 					type='button'
 					className='resetOffsetButton'
 					aria-label='Reset time offset'
-					onClick={() =>
+					onClick={() => {
+						setInputValues({});
 						updateOffset({
 							days: 0,
 							hours: 0,
 							minutes: 0,
 							seconds: 0,
 							sign: 1,
-						})
-					}
+						});
+					}}
 				>
 					<FontAwesomeIcon icon={faArrowRotateLeft} />
 					Reset
@@ -61,11 +85,10 @@ const TimeOffsetControls = ({
 				))}
 			</div>
 			<div className='offsetTimeFields'>
-				{["Days", "Hours", "Minutes", "Seconds"].map(label => {
-					const field = label.toLowerCase();
+				{offsetUnits.map(({ key: field, label }) => {
 					const inputId = `${id}-${field}`;
 					const isDays = field === "days";
-					const value = offsetTimeBy[field];
+					const value = inputValues[field] ?? offsetTimeBy[field];
 
 					return (
 						<div key={field} className='offsetTimeInputGroup'>
@@ -75,30 +98,58 @@ const TimeOffsetControls = ({
 								type='number'
 								className='offsetTimeInput'
 								min={0}
-								value={value.toString()}
-								aria-describedby={isDays ? `${id}-day-hours` : undefined}
+								value={value}
+								step={isDays ? 1 : "any"}
 								onFocus={e => e.target.select()}
 								onChange={e => {
-									const amount = Number(e.target.value);
-									if (isDays && (!Number.isInteger(amount) || amount < 0)) {
+									const rawValue = e.target.value;
+									const amount = Number(rawValue);
+									if (!Number.isFinite(amount) || amount < 0 || (isDays && !Number.isInteger(amount))) {
 										return;
 									}
+									setInputValues(prev => ({ ...prev, [field]: rawValue }));
 									updateOffset({ [field]: amount });
 								}}
 							/>
-							{isDays && (
-								<output
-									id={`${id}-day-hours`}
-									htmlFor={inputId}
-									className='offsetTimeEquivalent'
-									title='24 hours per day; calendar offsets may vary across daylight saving changes.'
-								>
-									= {(value * 24).toLocaleString()} hours
-								</output>
-							)}
 						</div>
 					);
 				})}
+			</div>
+			<div className='offsetTimeTotal'>
+				<div className='offsetTimeTotalRow'>
+					<span id={`${id}-total-label`}>Show total as</span>
+					<div className='offsetTimeUnitToggles' role='group' aria-labelledby={`${id}-total-label`}>
+						{offsetUnits.map(({ key, label }) => (
+							<button
+								key={key}
+								type='button'
+								aria-pressed={displayUnits.includes(key)}
+								aria-disabled={displayUnits.length === 1 && displayUnits.includes(key)}
+								onClick={() => toggleUnit(key)}
+							>
+								{label}
+							</button>
+						))}
+					</div>
+				</div>
+				<div className='offsetTimeResult' hidden={!result}>
+					<output
+						className='offsetTimeEquivalent'
+						htmlFor={offsetUnits.map(({ key }) => `${id}-${key}`).join(" ")}
+						aria-live='polite'
+					>
+						{result}
+					</output>
+					<button
+						type='button'
+						className='copyOffsetButton'
+						aria-label='Copy total offset'
+						onClick={copyResult}
+					>
+						<FontAwesomeIcon icon={copyFeedback === "Copied" ? faCheck : faCopy} />
+						<span role='status'>{copyFeedback || "Copy"}</span>
+					</button>
+				</div>
 			</div>
 		</m.section>
 	);

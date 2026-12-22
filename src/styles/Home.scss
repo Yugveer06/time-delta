@@ -442,13 +442,66 @@
 							background: var(--lightBlue);
 						}
 					}
+				}
 
-					.offsetTimeEquivalent {
-						font-size: 0.8em;
-						line-height: 1.5;
-						color: var(--marineBlue);
-						overflow-wrap: anywhere;
+				.offsetTimeTotal {
+					display: flex;
+					flex-direction: column;
+					gap: 8px;
+				}
+
+				.offsetTimeTotalRow,
+				.offsetTimeUnitToggles,
+				.offsetTimeResult {
+					display: flex;
+					align-items: center;
+					flex-wrap: wrap;
+					gap: 8px;
+				}
+
+				.offsetTimeTotalRow > span {
+					font-size: 0.875em;
+					font-weight: 600;
+					color: var(--marineBlue);
+				}
+
+				.offsetTimeUnitToggles button,
+				.copyOffsetButton {
+					@include app.centered-flex-row;
+					gap: 6px;
+					min-height: 32px;
+					padding: 0 12px;
+					border-radius: 4px;
+					cursor: pointer;
+					font-size: 0.875em;
+					color: var(--lighterBlack);
+					background: var(--lightGray);
+
+					&:hover {
+						background: var(--lightBlue);
 					}
+
+					&[aria-pressed="true"] {
+						color: var(--white);
+						background: var(--marineBlue);
+					}
+
+					&[aria-disabled="true"] {
+						cursor: default;
+					}
+				}
+
+				.offsetTimeResult[hidden] {
+					display: none;
+				}
+
+				.offsetTimeEquivalent {
+					min-width: 0;
+					font-size: 0.875em;
+					line-height: 1.5;
+					font-weight: 600;
+					color: var(--marineBlue);
+					overflow-wrap: anywhere;
 				}
 
 				button:focus-visible,
