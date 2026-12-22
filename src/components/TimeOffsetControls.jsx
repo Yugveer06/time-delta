@@ -1,9 +1,7 @@
-import React from "react";
+import React, { useId } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { motion as m } from "framer-motion";
-import * as Tooltip from "@radix-ui/react-tooltip";
-import SelectMenu from "./SelectMenu";
 
 const TimeOffsetControls = ({
 	userSettings,
@@ -11,104 +9,98 @@ const TimeOffsetControls = ({
 	offsetTimeBy,
 	setOffsetTimeBy,
 }) => {
+	const id = useId();
+
+	const updateOffset = changes => {
+		setOffsetTimeBy(prev => ({ ...prev, ...changes }));
+		setUserSettings({
+			...userSettings,
+			offsetTimeBy: { ...offsetTimeBy, ...changes },
+		});
+	};
+
 	return (
-		<m.div layout='position' className='offsetTime'>
-			<div className='left'>
-				<span>
-					What {offsetTimeBy.sign === 1 ? "will be" : "was"} the time
-				</span>
-				<SelectMenu
-					userSettings={userSettings}
-					setUserSettings={setUserSettings}
-					Items={["after", "before"]}
-					offsetTimeBy={offsetTimeBy}
-					setOffsetTimeBy={setOffsetTimeBy}
-				/>
-				{["day", "hour", "minute", "second"].map(unit => {
-					const field = `${unit}s`;
+		<m.section
+			layout='position'
+			className='offsetTime'
+			aria-labelledby={`${id}-heading`}
+		>
+			<div className='offsetTimeHeader'>
+				<h2 id={`${id}-heading`}>Time offset</h2>
+				<button
+					type='button'
+					className='resetOffsetButton'
+					aria-label='Reset time offset'
+					onClick={() =>
+						updateOffset({
+							days: 0,
+							hours: 0,
+							minutes: 0,
+							seconds: 0,
+							sign: 1,
+						})
+					}
+				>
+					<FontAwesomeIcon icon={faArrowRotateLeft} />
+					Reset
+				</button>
+			</div>
+			<div className='offsetTimeDirection' role='group' aria-label='Offset direction'>
+				{[
+					{ label: "After", sign: 1 },
+					{ label: "Before", sign: -1 },
+				].map(({ label, sign }) => (
+					<button
+						key={sign}
+						type='button'
+						aria-pressed={offsetTimeBy.sign === sign}
+						onClick={() => updateOffset({ sign })}
+					>
+						{label}
+					</button>
+				))}
+			</div>
+			<div className='offsetTimeFields'>
+				{["Days", "Hours", "Minutes", "Seconds"].map(label => {
+					const field = label.toLowerCase();
+					const inputId = `${id}-${field}`;
+					const isDays = field === "days";
 					const value = offsetTimeBy[field];
 
 					return (
-						<label
-							key={field}
-							className={`offsetTimeInputGroup ${field}`}
-						>
-							<m.input
+						<div key={field} className='offsetTimeInputGroup'>
+							<label htmlFor={inputId}>{label}</label>
+							<input
+								id={inputId}
 								type='number'
 								className='offsetTimeInput'
 								min={0}
 								value={value.toString()}
+								aria-describedby={isDays ? `${id}-day-hours` : undefined}
 								onFocus={e => e.target.select()}
 								onChange={e => {
 									const amount = Number(e.target.value);
-									if (
-										unit === "day" &&
-										(!Number.isInteger(amount) || amount < 0)
-									) {
+									if (isDays && (!Number.isInteger(amount) || amount < 0)) {
 										return;
 									}
-
-									setOffsetTimeBy(prev => ({
-										...prev,
-										[field]: amount,
-									}));
-									setUserSettings({
-										...userSettings,
-										offsetTimeBy: {
-											...offsetTimeBy,
-											[field]: amount,
-										},
-									});
-								}}
-								animate={{
-									width: `${value.toString().length + 5}ch`,
+									updateOffset({ [field]: amount });
 								}}
 							/>
-							<span>
-								{value === 1 ? unit : field}
-								{unit === "second" ? "?" : ""}
-							</span>
-						</label>
+							{isDays && (
+								<output
+									id={`${id}-day-hours`}
+									htmlFor={inputId}
+									className='offsetTimeEquivalent'
+									title='24 hours per day; calendar offsets may vary across daylight saving changes.'
+								>
+									= {(value * 24).toLocaleString()} hours
+								</output>
+							)}
+						</div>
 					);
 				})}
 			</div>
-			<div className='right'>
-				<Tooltip.Provider>
-					<Tooltip.Root>
-						<Tooltip.Trigger asChild>
-							<button
-								className='resetOffsetButton'
-								onClick={() => {
-									const resetOffset = {
-										days: 0,
-										hours: 0,
-										minutes: 0,
-										seconds: 0,
-										sign: 1,
-									};
-									setOffsetTimeBy(resetOffset);
-									setUserSettings({
-										...userSettings,
-										offsetTimeBy: resetOffset,
-									});
-								}}
-							>
-								<FontAwesomeIcon icon={faArrowRotateLeft} />
-							</button>
-						</Tooltip.Trigger>
-						<Tooltip.Portal>
-							<Tooltip.Content
-								className='TooltipContent'
-								sideOffset={5}
-							>
-								Reset offset time settings
-								<Tooltip.Arrow className='TooltipArrow' />
-							</Tooltip.Content>
-						</Tooltip.Portal>
-					</Tooltip.Root>
-				</Tooltip.Provider>
-			</div>
-		</m.div>
+		</m.section>
 	);
 };
 
