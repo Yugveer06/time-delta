@@ -465,8 +465,7 @@
 					color: var(--marineBlue);
 				}
 
-				.offsetTimeUnitToggles button,
-				.copyOffsetButton {
+				.offsetTimeUnitToggles button {
 					@include app.centered-flex-row;
 					gap: 6px;
 					min-height: 32px;
@@ -497,9 +496,9 @@
 
 				.offsetTimeEquivalent {
 					min-width: 0;
-					font-size: 0.875em;
+					font-size: 1.125em;
 					line-height: 1.5;
-					font-weight: 600;
+					font-weight: 700;
 					color: var(--marineBlue);
 					overflow-wrap: anywhere;
 				}

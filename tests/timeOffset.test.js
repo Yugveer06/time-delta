@@ -13,6 +13,14 @@ test("converts the entire mixed offset into any selected unit combination", () =
 	assert.equal(format({ days: 4, hours: 4 }, ["hours"]), "100 hours");
 });
 
+test("shows every selected unit, including zero components", () => {
+	assert.equal(format({ days: 5, hours: 5 }, ["hours", "minutes"]), "125 hours 0 minutes");
+	assert.equal(format({ minutes: 1 }, ["days", "hours", "minutes", "seconds"]), "0 days 0 hours 1 minute 0 seconds");
+	assert.equal(format({ seconds: 1 }, ["hours", "minutes"]), "≈ 0 hours 0.02 minutes");
+	assert.equal(format({ days: 1 }, ["days", "seconds"]), "1 day 0 seconds");
+	assert.equal(format({}, ["days", "hours", "minutes", "seconds"]), "");
+});
+
 test("overflow inputs are converted without mutation", () => {
 	const offset = Object.freeze({ hours: 100, minutes: 90, seconds: 120 });
 	assert.equal(format(offset, ["days", "hours", "minutes"]), "4 days 5 hours 32 minutes");
@@ -26,7 +34,7 @@ test("rounds only the smallest selected unit and marks approximations", () => {
 	assert.equal(format({ hours: 1, seconds: 1 }, ["hours", "minutes"]), "≈ 1 hour 0.02 minutes");
 	assert.equal(format({ seconds: 1 }, ["hours"]), "≈ 0 hours");
 	assert.equal(format({ seconds: 3618 }, ["hours"]), "≈ 1.01 hours");
-	assert.equal(format({ seconds: 3599.9 }, ["hours", "minutes"]), "≈ 1 hour");
+	assert.equal(format({ seconds: 3599.9 }, ["hours", "minutes"]), "≈ 1 hour 0 minutes");
 	assert.equal(format({ seconds: 30 }, ["minutes"]), "0.5 minutes");
 	assert.equal(format({ seconds: 60 }, ["minutes"]), "1 minute");
 	assert.equal(format({ seconds: 7200 }, ["hours"]), "2 hours");

@@ -1,6 +1,6 @@
 import React, { useId, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowRotateLeft, faCopy, faCheck } from "@fortawesome/free-solid-svg-icons";
+import { faArrowRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { motion as m } from "framer-motion";
 import { offsetUnits, getDisplayUnits, toggleDisplayUnit, formatOffset } from "../lib/timeOffset";
 
@@ -12,29 +12,17 @@ const TimeOffsetControls = ({
 }) => {
 	const id = useId();
 	const [inputValues, setInputValues] = useState({});
-	const [copyFeedback, setCopyFeedback] = useState("");
 	const displayUnits = getDisplayUnits(userSettings.offsetDisplayUnits);
 	const result = formatOffset(offsetTimeBy, displayUnits);
 
 	const toggleUnit = key => {
-		setCopyFeedback("");
 		setUserSettings({
 			...userSettings,
 			offsetDisplayUnits: toggleDisplayUnit(displayUnits, key),
 		});
 	};
 
-	const copyResult = async () => {
-		try {
-			await navigator.clipboard.writeText(result);
-			setCopyFeedback("Copied");
-		} catch {
-			setCopyFeedback("Copy failed");
-		}
-	};
-
 	const updateOffset = changes => {
-		setCopyFeedback("");
 		setOffsetTimeBy(prev => ({ ...prev, ...changes }));
 		setUserSettings({
 			...userSettings,
@@ -140,15 +128,6 @@ const TimeOffsetControls = ({
 					>
 						{result}
 					</output>
-					<button
-						type='button'
-						className='copyOffsetButton'
-						aria-label='Copy total offset'
-						onClick={copyResult}
-					>
-						<FontAwesomeIcon icon={copyFeedback === "Copied" ? faCheck : faCopy} />
-						<span role='status'>{copyFeedback || "Copy"}</span>
-					</button>
 				</div>
 			</div>
 		</m.section>

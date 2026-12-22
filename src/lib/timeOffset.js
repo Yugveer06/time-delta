@@ -47,9 +47,7 @@ export function formatOffset(offset, selection, locale) {
 			? remaining / 100
 			: Math.floor(remaining / ratio);
 		remaining -= value * ratio;
-		if (value || (unit === smallest && !parts.length)) {
-			parts.push(`${value.toLocaleString(locale, { maximumFractionDigits: 2 })} ${unit.singular}${value === 1 ? "" : "s"}`);
-		}
+		parts.push(`${value.toLocaleString(locale, { maximumFractionDigits: 2 })} ${unit.singular}${value === 1 ? "" : "s"}`);
 	}
 
 	return `${approximate ? "≈ " : ""}${total < 0 ? "-" : ""}${parts.join(" ")}`;
