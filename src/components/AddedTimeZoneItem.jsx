@@ -164,6 +164,7 @@ const AddedTimeZoneItem = React.forwardRef(
 									<span className='time'>
 										{requestedDate
 											.toLocaleTimeString([], {
+												timeZone: timeZoneName,
 												hour: "2-digit",
 												minute: "2-digit",
 												second: "2-digit",
@@ -179,13 +180,18 @@ const AddedTimeZoneItem = React.forwardRef(
 									<span className='date'>
 										{", " +
 											requestedDate.toLocaleDateString([], {
+												timeZone: timeZoneName,
 												weekday: "long",
 												year: "numeric",
 												month: "long",
 												day: "numeric",
 											})}
 									</span>
-									<TimelineDisplay date={requestedDate} type='requested' />
+									<TimelineDisplay
+										date={requestedDate}
+										type='requested'
+										timeZone={timeZoneName}
+									/>
 								</m.div>
 							)}
 						</AnimatePresence>

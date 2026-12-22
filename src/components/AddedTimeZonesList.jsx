@@ -3,6 +3,7 @@ import AddedTimeZoneItem from "./AddedTimeZoneItem";
 import LoadingSpinner from "./LoadingSpinner";
 import SystemClockDisplay from "./SystemClockDisplay";
 import moment from "moment-timezone";
+import { getRequestedDate } from "../lib/timeOffset";
 
 const AddedTimeZonesList = ({
 	userSettings,
@@ -52,19 +53,9 @@ const AddedTimeZonesList = ({
 		);
 	}
 
-	const { days, hours, minutes, seconds, sign } = offsetTimeBy;
-	const hasOffset = Boolean(days || hours || minutes || seconds);
-
-	function getRequestedDate(date) {
-		if (!hasOffset) return null;
-
-		const result = new Date(date.getTime());
-		if (days) result.setDate(result.getDate() + days * sign);
-		result.setHours(result.getHours() + hours * sign);
-		result.setMinutes(result.getMinutes() + minutes * sign);
-		result.setSeconds(result.getSeconds() + seconds * sign);
-		return result;
-	}
+	// Offset the absolute instant before projecting it into any time zone.
+	const baseDate = globalTimeOverride ?? date;
+	const requestedDate = getRequestedDate(baseDate, offsetTimeBy);
 
 	const handleRemoveTimeZone = addedTimeZone => {
 		setAddedTimeZones(prev => {
@@ -78,9 +69,7 @@ const AddedTimeZonesList = ({
 		});
 	};
 
-	const systemDate = globalTimeOverride
-		? getShiftedDate(globalTimeOverride, currentTimeZone)
-		: date;
+	const systemDate = baseDate;
 
 	return (
 		<div className='addedTimeZones'>
@@ -88,7 +77,7 @@ const AddedTimeZonesList = ({
 				currentTimeZone={currentTimeZone}
 				systemTimezoneData={systemTimezoneData}
 				date={systemDate}
-				requestedDate={getRequestedDate(systemDate)}
+				requestedDate={requestedDate}
 				hourFormat={hourFormat}
 				onDateChange={handleGlobalTimeChange}
 				isCustomTime={globalTimeOverride !== null}
@@ -130,7 +119,7 @@ const AddedTimeZonesList = ({
 									key={timezoneKey}
 									addedTimeZone={addedTimeZone}
 									date={displayDate}
-									requestedDate={getRequestedDate(displayDate)}
+									requestedDate={requestedDate}
 									hourFormat={hourFormat}
 									onRemove={() =>
 										handleRemoveTimeZone(addedTimeZone)

@@ -1,7 +1,17 @@
 import React from "react";
 import { motion as m } from "framer-motion";
 
-const TimelineDisplay = ({ date, type = "current" }) => {
+const TimelineDisplay = ({ date, type = "current", timeZone }) => {
+	// Requested dates are absolute timestamps; use their target zone's wall clock
+	// to position them on the 0–24 hour timeline, even on DST transition days.
+	const parts = timeZone && new Intl.DateTimeFormat("en-US", {
+		timeZone,
+		hourCycle: "h23",
+		hour: "2-digit",
+		minute: "2-digit",
+		second: "2-digit",
+	}).formatToParts(date);
+	const hour = parts ? Number(parts.find(part => part.type === "hour").value) : date.getHours();
 	return (
 		<div className={`timeline ${type}`}>
 			<div className='line'>
@@ -10,7 +20,7 @@ const TimelineDisplay = ({ date, type = "current" }) => {
 						return (
 							<span
 								className={
-									date.getHours() === e
+									hour === e
 										? "highlighted"
 										: null
 								}
@@ -26,6 +36,11 @@ const TimelineDisplay = ({ date, type = "current" }) => {
 				className='circle'
 				animate={{
 					width: (() => {
+						if (parts) {
+							const minute = Number(parts.find(part => part.type === "minute").value);
+							const second = Number(parts.find(part => part.type === "second").value);
+							return ((hour * 3600 + minute * 60 + second) / 86400) * 100 + "%";
+						}
 						// Get the timestamp for the current time
 						const currentTime = date.getTime();
 						// Create a new Date object set to the start of the day (midnight)
