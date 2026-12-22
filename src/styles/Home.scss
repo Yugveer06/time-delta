@@ -335,7 +335,7 @@
 				padding: 16px;
 				border: 1px solid var(--lightGray);
 				border-radius: 8px;
-				background: var(--alabaster);
+				background: var(--white);
 
 				.offsetTimeHeader {
 					display: flex;
@@ -343,6 +343,11 @@
 					justify-content: space-between;
 					gap: 12px;
 					flex-wrap: wrap;
+					margin: -16px -16px 0;
+					padding: 12px 16px;
+					border-radius: 7px 7px 0 0;
+					border-bottom: 1px solid var(--lightGray);
+					background: var(--magnolia);
 
 					h2 {
 						font-size: 1em;
@@ -353,7 +358,7 @@
 				.resetOffsetButton {
 					@include app.centered-flex-row;
 					gap: 8px;
-					padding: 8px 12px;
+					padding: 6px 12px;
 					min-height: 24px;
 					border-radius: 4px;
 					cursor: pointer;
@@ -369,18 +374,23 @@
 				.offsetTimeDirection {
 					display: flex;
 					align-self: flex-start;
-					padding: 4px;
-					gap: 4px;
-					border-radius: 6px;
+					border-radius: 4px;
 					background: var(--lightGray);
 
 					button {
 						@include app.centered-flex-row;
 						min-height: 32px;
 						padding: 0 16px;
-						border-radius: 4px;
 						cursor: pointer;
 						color: var(--lighterBlack);
+
+						&:first-child {
+							border-radius: 4px 0 0 4px;
+						}
+
+						&:last-child {
+							border-radius: 0 4px 4px 0;
+						}
 
 						&:hover {
 							background: var(--lightBlue);
@@ -413,7 +423,7 @@
 					label {
 						font-size: 0.875em;
 						font-weight: 600;
-						color: var(--lighterBlack);
+						color: var(--marineBlue);
 					}
 
 					.offsetTimeInput {
@@ -422,23 +432,21 @@
 						min-width: 0;
 						height: 44px;
 						padding: 0 12px;
-						border: 1px solid var(--lightGray);
 						border-radius: 4px;
-						background: var(--white);
+						background: var(--lightGray);
 						text-align: left;
 						font-size: 1.125em;
 
 						&:hover,
 						&:focus {
-							border-color: var(--marineBlue);
-							background: var(--magnolia);
+							background: var(--lightBlue);
 						}
 					}
 
 					.offsetTimeEquivalent {
 						font-size: 0.8em;
 						line-height: 1.5;
-						color: var(--lighterBlack);
+						color: var(--marineBlue);
 						overflow-wrap: anywhere;
 					}
 				}
